@@ -40,21 +40,50 @@ function capitalizeName(str) {
 }
 
 const DEFAULT_ITEMS = [
-  "LED Par Lights",
-  "Sharpy Moving Head Lights",
-  "JBL Sound System Set",
-  "Mikes (Cordless/Collar)",
-  "Podium Microphone",
-  "Stage Monitors",
-  "Audio Mixer 16-Channel",
-  "Focus Lights (Halogen)",
-  "Serial Lights Set",
-  "T-Stand / Trussing System",
-  "Generator Hire",
-  "Main Distribution Board",
-  "Power Extension Board",
-  "Heavy Cabling Set",
-  "Smoke Machine / Fogger",
+  "DJ Sound System (2 Bass × 2 Top)",
+  "DJ Light",
+  "Generator",
+  "Head Moving Light",
+  "Smoke",
+  "LED Par Light",
+  "LED Beam Light",
+  "Blinder Light",
+  "LED Bar Light",
+  "Strobe Light",
+  "LED Miniature Light",
+  "LED Focus Light",
+  "LED Chop Light",
+  "Tube Set",
+  "LED Bulb",
+  "LED Rope Light",
+  "Running Miniature",
+  "Design Board",
+  "LED Multi Board",
+  "Transportation",
+  "Smoke Bubble Machine",
+  "Cold Fire",
+  "Paper Blast",
+  "Digital Name Board",
+  "Stage Decoration",
+  "Cooler",
+  "Carpet",
+  "Entrance Decoration",
+  "Carpet Pathway",
+  "Decoration Lights",
+  "Fresh Flowers",
+  "Car Decoration",
+  "Bouquet",
+  "Sofa",
+  "Round Table",
+  "Teapoy",
+  "Round Plate Big",
+  "Chair Cloth",
+  "Chairs",
+  "Diesel",
+  "Steel Table",
+  "LED Counter",
+  "Fan",
+  "Big Cable",
 ];
 
 let itemsArray = [];
@@ -219,7 +248,8 @@ function saveModal() {
     alert("Please enter an item name.");
     return;
   }
-  // Rate / Total Price is mandatory
+
+ // Rate / Total Price is mandatory
   if (priceRaw === "" || isNaN(parseFloat(priceRaw))) {
     alert("Enter amount");
     document.getElementById("p_price").focus();
