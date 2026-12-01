@@ -308,3 +308,16 @@ body{background:var(--bg)}
   #printPage .ptb-wrap,#printPage .fmt-row,#printPage .act-row{padding-left:8px;padding-right:8px}
   #printPage .fmt-row{border-radius:0 0 18px 18px}
 }
+.sig-left { position: relative; }
+.sig-img {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;              /* sits just above the signature line */
+  transform: translateX(-50%);
+  height: 11mm;
+  width: auto;
+  pointer-events: none;
+}
+.itbl th:last-child {
+  padding-right: 18px;
+}
