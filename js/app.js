@@ -98,17 +98,72 @@ function loadSuggestions() {
   itemsArray.sort();
 }
 
+// Returns a score (lower = better) or -1 if the item does not match
+function matchScore(item, query) {
+  const it = item.toLowerCase();
+  const q = query.toLowerCase().trim();
+  if (!q) return -1;
+
+  // 1) Whole text match
+  if (it.startsWith(q)) return 0;
+  if (it.includes(q)) return 1;
+
+  // 2) Every typed word must match somewhere (any order): "par led" -> "LED Par Light"
+  const qWords = q.split(/\s+/);
+  const iWords = it.split(/\s+/);
+  const allWords = qWords.every((w) => it.includes(w));
+  if (allWords) {
+    const startsWord = qWords.every((w) => iWords.some((x) => x.startsWith(w)));
+    return startsWord ? 2 : 3;
+  }
+
+  // 3) Ignore spaces: "ledpar" -> "LED Par Light"
+  if (it.replace(/\s+/g, "").includes(q.replace(/\s+/g, ""))) return 4;
+
+  // 4) Typo tolerance: "lite" / "ligt" -> "Light"
+  const typoOk = qWords.every(
+    (w) => w.length >= 3 && iWords.some((x) => isClose(w, x.slice(0, w.length + 1)))
+  );
+  if (typoOk) return 5;
+
+  // 5) Letters in order: "ldpr" -> "LED Par"
+  let k = 0;
+  const flat = q.replace(/\s+/g, "");
+  for (const ch of it) if (ch === flat[k]) k++;
+  if (flat.length >= 3 && k === flat.length) return 6;
+
+  return -1;
+}
+
+// true if edit distance <= 1
+function isClose(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++;
+    else if (a.length < b.length) j++;
+    else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+
 function filterSuggestions(val) {
   const box = document.getElementById("suggestBox");
   box.innerHTML = "";
-  if (!val.trim()) {
+  if (!val || !val.trim()) {
     box.style.display = "none";
     return;
   }
 
-  const matches = itemsArray.filter((item) =>
-    item.toLowerCase().includes(val.toLowerCase())
-  );
+  const matches = itemsArray
+    .map((item) => ({ item, s: matchScore(item, val) }))
+    .filter((m) => m.s >= 0)
+    .sort((a, b) => a.s - b.s || a.item.localeCompare(b.item))
+    .slice(0, 15)                     // show best 15 only
+    .map((m) => m.item);
+
   if (matches.length === 0) {
     box.style.display = "none";
     return;
@@ -126,10 +181,9 @@ function filterSuggestions(val) {
       e.stopPropagation();
       document.getElementById("p_name").value = match;
       box.style.display = "none";
-      document.getElementById("p_name").focus();
     };
 
-   const removeBtn = document.createElement("button");
+    const removeBtn = document.createElement("button");
     removeBtn.className = "suggest-remove";
     removeBtn.type = "button";
     removeBtn.innerHTML = "&times;";
@@ -145,7 +199,6 @@ function filterSuggestions(val) {
   });
   box.style.display = "block";
 }
-
 function removeSuggestion(itemName) {
   let savedItems = localStorage.getItem("sd_billing_items");
   let arr = savedItems ? JSON.parse(savedItems) : [...DEFAULT_ITEMS];
