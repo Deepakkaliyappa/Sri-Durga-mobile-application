@@ -154,8 +154,7 @@ function filterSuggestions(val) {
     .map((item) => ({ item, s: matchScore(item, val) }))
     .filter((m) => m.s >= 0)
     .sort((a, b) => a.s - b.s || a.item.localeCompare(b.item))
-    .slice(0, 15)                     // show best 15 only
-    .map((m) => m.item);
+    .map((m) => m.item);                 // all related items, no limit
 
   if (matches.length === 0) {
     box.style.display = "none";
@@ -190,9 +189,21 @@ function filterSuggestions(val) {
     div.appendChild(removeBtn);
     box.appendChild(div);
   });
-  box.style.display = "block";
-}
 
+  box.style.display = "block";
+
+  // Show only the first 3 items; the rest scroll inside the box
+  const rows = box.querySelectorAll(".suggest-item");
+  if (rows.length > 3) {
+    const h = rows[0].offsetHeight * 3;
+    box.style.maxHeight = h + "px";
+    box.style.overflowY = "auto";
+  } else {
+    box.style.maxHeight = "none";
+    box.style.overflowY = "visible";
+  }
+  box.scrollTop = 0;
+}
 function removeSuggestion(itemName) {
   let savedItems = localStorage.getItem("sd_billing_items");
   let arr = savedItems ? JSON.parse(savedItems) : [...DEFAULT_ITEMS];
