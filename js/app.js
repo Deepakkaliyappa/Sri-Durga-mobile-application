@@ -1,4 +1,5 @@
 const LOGO_SRC = "logo.jpeg";
+const SIGN_SRC = "assets/signature.png";
 
 let rowCtr = 0;
 let currentFormat = "plain";
@@ -40,7 +41,7 @@ function capitalizeName(str) {
 }
 
 const DEFAULT_ITEMS = [
-  "DJ Sound System (2 Bass × 2 Top)",
+  "DJ Sound System (2 Bass * 2 Top)",
   "DJ Light",
   "Generator",
   "Head Moving Light",
@@ -199,6 +200,7 @@ function filterSuggestions(val) {
   });
   box.style.display = "block";
 }
+
 function removeSuggestion(itemName) {
   let savedItems = localStorage.getItem("sd_billing_items");
   let arr = savedItems ? JSON.parse(savedItems) : [...DEFAULT_ITEMS];
@@ -484,7 +486,7 @@ function buildRowEl(it, i) {
     '<td style="padding:4px 4px;font-size:12px">' + esc(it.name) + "</td>" +
     '<td style="padding:4px 4px;text-align:right;white-space:nowrap">' + esc(it.qty) + "</td>" +
     '<td style="padding:4px 4px;text-align:right;white-space:nowrap">' + esc(it.days) + "</td>" +
-    '<td style="padding:4px 4px;text-align:right;white-space:nowrap">' +
+    '<td style="padding:4px 18px 4px 4px;text-align:right;white-space:nowrap">' +
     (it.price === "" ? "" : it.price) + "</td>";
   return tr;
 }
@@ -584,19 +586,18 @@ function buildTotalsHTML(d) {
     rows += '<div class="trow"><span class="tl">Discount</span><span class="tv">' + d.disc + "</span></div>";
   if (d.numAdv > 0)
     rows += '<div class="trow"><span class="tl">Advance Paid</span><span class="tv">' + d.adv + "</span></div>";
-  // Left: "Authorized Signature" (short line above it, same level as the
-  // Balance Due line). Right: the Balance Due row.
   return (
     '<div class="totals-wrap">' +
     '<div class="tblk">' + rows + "</div>" +
     '<div class="bal-row">' +
-    '<div class="sig-left">Authorized Signature</div>' +
+    '<div class="sig-left">' +
+    '<img class="sig-img" src="' + SIGN_SRC + '" alt="">' +
+    "Authorized Signature</div>" +
     '<div class="brow"><span>Balance Due</span><span>' + d.bal + "</span></div>" +
     "</div>" +
     "</div>"
   );
 }
-
 const CONTINUE_HTML = '<div class="continue-note">Continued on next page →</div>';
 
 function createPage(d, fmt, pageIndex) {
@@ -707,6 +708,14 @@ async function buildPages(d, fmt) {
   } finally {
     sandbox.remove();
   }
+
+  // make sure the signature is loaded before measuring / rendering
+  await new Promise(function (res) {
+    const im = new Image();
+    im.onload = im.onerror = res;
+    im.src = SIGN_SRC;
+  });
+  // ...rest of the function stays the same
 }
 
 // Shows the pages in the preview, each scaled to fit the phone screen.
