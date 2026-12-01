@@ -105,33 +105,25 @@ function matchScore(item, query) {
   const q = query.toLowerCase().trim();
   if (!q) return -1;
 
-  // 1) Whole text match
+  // Whole text match
   if (it.startsWith(q)) return 0;
   if (it.includes(q)) return 1;
 
-  // 2) Every typed word must match somewhere (any order): "par led" -> "LED Par Light"
-  const qWords = q.split(/\s+/);
+  // Word match: any typed word found anywhere in the item name
+  const qWords = q.split(/\s+/).filter(Boolean);
+  const hit = qWords.filter((w) => it.includes(w)).length;
+  if (hit === qWords.length) return 2;                 // all words match
+  if (hit > 0) return 3 + (qWords.length - hit);       // some words match
+
+  // Ignore spaces: "ledpar" -> "LED Par Light"
+  if (it.replace(/\s+/g, "").includes(q.replace(/\s+/g, ""))) return 8;
+
+  // Typo tolerance: "ligt" -> "Light"
   const iWords = it.split(/\s+/);
-  const allWords = qWords.every((w) => it.includes(w));
-  if (allWords) {
-    const startsWord = qWords.every((w) => iWords.some((x) => x.startsWith(w)));
-    return startsWord ? 2 : 3;
-  }
-
-  // 3) Ignore spaces: "ledpar" -> "LED Par Light"
-  if (it.replace(/\s+/g, "").includes(q.replace(/\s+/g, ""))) return 4;
-
-  // 4) Typo tolerance: "lite" / "ligt" -> "Light"
   const typoOk = qWords.every(
     (w) => w.length >= 3 && iWords.some((x) => isClose(w, x.slice(0, w.length + 1)))
   );
-  if (typoOk) return 5;
-
-  // 5) Letters in order: "ldpr" -> "LED Par"
-  let k = 0;
-  const flat = q.replace(/\s+/g, "");
-  for (const ch of it) if (ch === flat[k]) k++;
-  if (flat.length >= 3 && k === flat.length) return 6;
+  if (typoOk) return 9;
 
   return -1;
 }
