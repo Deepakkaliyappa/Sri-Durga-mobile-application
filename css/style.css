@@ -413,6 +413,8 @@ input[type="date"] {
   display: none;
   margin-top: -1px;
   pointer-events: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;   /* scrolling the list doesn't scroll the popup behind it */
 }
 
 .suggest-item {
