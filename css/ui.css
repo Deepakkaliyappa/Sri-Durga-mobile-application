@@ -321,3 +321,7 @@ body{background:var(--bg)}
 .itbl th:last-child {
   padding-right: 18px;
 }
+.trow,
+.brow {
+  padding-right: 18px;
+}
