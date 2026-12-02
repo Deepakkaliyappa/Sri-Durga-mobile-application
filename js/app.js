@@ -589,8 +589,13 @@ function buildTotalsHTML(d) {
     rows += '<div class="trow"><span class="tl">Discount</span><span class="tv">' + d.disc + "</span></div>";
   if (d.numAdv > 0)
     rows += '<div class="trow"><span class="tl">Advance Paid</span><span class="tv">' + d.adv + "</span></div>";
+
+  // how many of the 3 total rows are missing (0 = all three shown)
+  const shown = 1 + (d.numDisc > 0 ? 1 : 0) + (d.numAdv > 0 ? 1 : 0);
+  const miss = 3 - shown;
+
   return (
-    '<div class="totals-wrap">' +
+    '<div class="totals-wrap" style="--miss:' + miss + '">' +
     '<div class="tblk">' + rows + "</div>" +
     '<div class="bal-row">' +
     '<div class="sig-left">' +
