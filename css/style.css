@@ -815,7 +815,7 @@ hr.dvd {
 }
 
 .totals-wrap {
-  margin-top: 6px;
+  padding-top: calc(var(--miss, 0) * 5.5mm);
 }
 
 .totals-wrap .tblk {
